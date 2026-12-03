@@ -2,7 +2,8 @@ from saes import SimplifiedAES
 from Cryptodome.Random import get_random_bytes
 from Cryptodome.Util.strxor import strxor
 from Cryptodome.Util.Padding import pad, unpad
-
+# Student Name: Nehir Kurumahmut
+# Student ID: 201984143
 class SAES_CBC:
     '''
     This class should implement CBC mode of encryption/decryption for the Simplified AES cipher (saes.py)
@@ -44,9 +45,9 @@ class SAES_CBC:
 
         ciphertext = b''
         #TODO: Your code should go here
-        if i in range(0, len(plaintext),  self.blocksize):
+        first_text = self.iv
+        for i in range(0, len(plaintext),  self.blocksize):
             block = plaintext[i:i + self.blocksize]
-            first_text = self.iv
             # XOR the first plaintext block and the IV.
             xor_plaintext = strxor(block, first_text)
             # Encrypt the XORed value using the block cipher with key K. The result is 
@@ -54,7 +55,8 @@ class SAES_CBC:
             encrypted_value = self.block_cipher.encrypt(xor_plaintext)
             # Repeat steps 2-4 but substituting 𝐶1 for IV. We have fed back the output
             # ciphertext as an input to the next step of the process 5
-            
+            ciphertext += encrypted_value
+            first_text = encrypted_value
         return ciphertext
 
     def decrypt(self, ciphertext: bytes) -> bytes:
@@ -66,8 +68,22 @@ class SAES_CBC:
         Returns:
             bytes: the plaintext
         '''
+        # Decryption
+        # 𝑅1 = IV
+        # 𝑃𝑖 = 𝑅𝑖 ⊕ 𝐷 𝐾, 𝐶𝑖
+        # 𝑅𝑖+1 = 𝐶𝑖
+        
         plaintext = b''
         #TODO: Your code should go here
+        first_text = self.iv
+        for i in range(0, len(ciphertext),  self.blocksize):
+            block = ciphertext[i:i + self.blocksize]
+            decrypted_value = self.block_cipher.decrypt(block)
+            # XOR decryption output with register to get 𝑃
+            xor_decryption = strxor(decrypted_value, first_text)
+            plaintext += xor_decryption
+            first_text = block
+            
         return plaintext
 
 if __name__ == '__main__':
